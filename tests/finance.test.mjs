@@ -58,4 +58,33 @@ assert.equal(run("categoriesFor('expense').includes('Viagem')"),false);
 assert.equal(run("allCategories().includes('Viagem')"),true);
 run("prefs={months:3};chartMode='line';renderChart('2027-02');");
 assert.equal((node('compareChart').innerHTML.match(/<circle /g)||[]).length,9);
+// Calendar: February leap years, event totals and person filters.
+run("entries=[{id:'c1',person:'Pessoa 1',description:'Salário',kind:'income',category:'💼 Salário',amount_cents:170000,due:'2028-02-05',status:'done'},{id:'c2',person:'Casa',description:'Aluguel',kind:'expense',category:'🏠 Moradia',amount_cents:110000,due:'2028-02-05',status:'pending'}];rules=[];salaries=[];selection=null;");
+assert.equal(run("calendarModel('2028-02',rowsFor('2028-02')).days.length"),29);
+assert.equal(run("calendarModel('2028-02',rowsFor('2028-02')).days[4].income"),170000);
+assert.equal(run("calendarModel('2028-02',rowsFor('2028-02')).days[4].expense"),110000);
+run("selection=new Set(['Pessoa 1']);");
+assert.equal(run("calendarModel('2028-02',filteredRows('2028-02')).days[4].expense"),0);
+// Division disabled by default; shares exactly reconcile even for uneven cent amounts.
+run("prefs={};members=[{id:'Pessoa 1',name:'Ana',active:true},{id:'Pessoa 2',name:'Bruno',active:true}];salaries=[{id:'s1',person:'Pessoa 1',effective_month:'2027-01-01',amount_cents:170000,day:5},{id:'s2',person:'Pessoa 2',effective_month:'2027-01-01',amount_cents:230000,day:10}];");
+assert.equal(run("prefs.division_enabled===true"),false);
+assert.equal(run("allocateCents(10001,[{income:1},{income:1},{income:1}],'equal').reduce((s,p)=>s+p.cents,0)"),10001);
+assert.equal(run("allocateCents(110000,divisionPeople('2028-02'),'income')[0].cents"),46750);
+assert.equal(run("allocateCents(110000,divisionPeople('2028-02'),'income')[1].cents"),63250);
+assert.equal(run("allocateCents(10001,[{weight:60},{weight:40}],'custom').reduce((s,p)=>s+p.cents,0)"),10001);
+assert.equal(run("allocateCents(100,[{income:0},{income:0}],'income')[0].cents"),50);
+assert.equal(run("divisionModel('2028-02',rowsFor('2028-02'),{division_method:'income'}).people.reduce((s,p)=>s+p.total,0)"),110000);
+assert.equal(run("divisionModel('2028-02',rowsFor('2028-02')).people[0].pending"),55000);
+// Daily projection: include initial balance, known expenses and income, historical estimate.
+run("salaries=[];entries=[{person:'Pessoa 1',description:'Mercado',kind:'expense',expense_class:'Variável',amount_cents:31000,due:'2027-01-15',status:'done'},{person:'Pessoa 1',description:'Salário',kind:'income',amount_cents:200000,due:'2027-02-05',status:'pending'},{person:'Pessoa 1',description:'Aluguel',kind:'expense',expense_class:'Fixa',amount_cents:100000,due:'2027-02-04',status:'pending'},{person:'Pessoa 1',description:'Mercado',kind:'expense',expense_class:'Variável',amount_cents:8000,due:'2027-02-08',status:'pending'},{person:'Pessoa 1',description:'Conta atrasada',kind:'expense',expense_class:'Fixa',amount_cents:5000,due:'2027-01-25',status:'pending'}];prefs={opening_balances:{'2027-02':{'Pessoa 1':50000}}};");
+assert.equal(run("historicalDaily('2027-02',['Pessoa 1'],'2027-02-01').rate"),1000);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-02-01').estimate"),20000);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-02-01').carried"),1);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-02-01').points[0].expense"),5000);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-02-01').points.reduce((s,d)=>s+d.expected,0)"),20000);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-02-01').final"),117000);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-02-01').lowest.balance<0"),true);
+assert.equal(run("openingFor('2027-02',['Pessoa 1','Casa']).known"),false);
+assert.equal(run("dailyProjection('2027-02',['Pessoa 1'],'2027-03-01').estimate"),0);
+assert.equal(run("dailyProjection('2027-02',['Casa'],'2027-02-01').history.days"),0);
 console.log('Finance tests passed');
