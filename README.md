@@ -1,7 +1,7 @@
 # finan-as
 Site teste de finanças 
 
-## Finanças a Dois
+## Finanças
 Aplicativo estático, responsivo, com login por senha única, lançamentos, contas recorrentes, pizza e previsão de 12 meses. Dados exclusivamente no Supabase.
 
 ### Configuração
@@ -12,3 +12,7 @@ Aplicativo estático, responsivo, com login por senha única, lançamentos, cont
 5. Teste login válido, inválido e bloqueio do acesso anônimo antes de cadastrar dados reais.
 
 Contas recorrentes aparecem como previsões e podem ser registradas manualmente. Calendar e WhatsApp abrem links com confirmação; não há envio automático. Não há integração bancária. O saldo é do mês, não saldo bancário acumulado. Sessão em memória, sem persistir credenciais. 
+
+## Pessoas e filtros
+
+Cadastro inicial de duas pessoas, com identificadores estáveis e arquivamento sem apagar lançamentos. Configurações centralizam pessoas, salários, preferências do painel e categorias personalizadas. Os filtros de pessoas, valor, categoria, status e pagamento afetam o resumo, gráficos, lançamentos e previsão; orçamento e metas continuam gerais. A opção Casa representa gastos compartilhados e não é uma pessoa. Arquivar suspende previsões salariais a partir do próximo mês, mas preserva parcelas e recorrências para revisão. Os filtros também se aplicam ao CSV mensal e ao resumo compartilhado.
